@@ -1,0 +1,23 @@
+services:
+  jupyterlab:
+    image: jupyterlab
+    tty: true
+    ports:
+      - "8888:8888"
+    volumes:
+      - "${PWD}:/work"
+    environment:
+      C8Y_BASEURL: $C8Y_BASEURL
+      C8Y_DOMAIN: $C8Y_DOMAIN
+      C8Y_HEADER: $C8Y_HEADER
+      C8Y_HEADER_AUTHORIZATION: $C8Y_HEADER_AUTHORIZATION
+      C8Y_HOST: $C8Y_HOST
+      C8Y_SESSION: $C8Y_SESSION
+      C8Y_TENANT: $C8Y_TENANT
+      C8Y_TOKEN: $C8Y_TOKEN
+      C8Y_URL: $C8Y_URL
+      C8Y_USER: $C8Y_USER
+      C8Y_USERNAME: $C8Y_USERNAME
+      C8Y_VERSION: $C8Y_VERSION
+
+
