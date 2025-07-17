@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir \
 	jupyterlab \
 	ipywidgets \
 	tqdm \
+	paho-mqtt \
 	scipy \
 	seaborn
 # Add latest version of c8y_api, invalidate cache if there is news on this web page

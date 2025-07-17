@@ -1,1 +1,1 @@
-docker build -t jupyterlab --progress=auto $* .
+docker buildx build --progress=auto -t jupyterlab "$@" .
