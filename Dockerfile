@@ -13,10 +13,11 @@ RUN pip install --no-cache-dir \
 	tqdm \
 	paho-mqtt \
 	scipy \
+	openpyxl \
 	seaborn
 # Add latest version of c8y_api, invalidate cache if there is news on this web page
 ADD "https://pypi.org/rss/project/c8y-api/releases.xml" c8y_api_versions
-RUN pip install --no-cache-dir --pre c8y_api
+RUN pip install --no-cache-dir --pre c8y_api[filters]
 
 EXPOSE 8888
-CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--notebook-dir=/work"]
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--notebook-dir=/work", "--NotebookApp.token=''"]
