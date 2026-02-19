@@ -20,4 +20,4 @@ ADD "https://pypi.org/rss/project/c8y-api/releases.xml" c8y_api_versions
 RUN pip install --no-cache-dir --pre c8y_api[filters]
 
 EXPOSE 8888
-CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--notebook-dir=/work", "--NotebookApp.token=''"]
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--notebook-dir=/work"]

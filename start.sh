@@ -1,9 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-follow=1
+detached=0
+follow=0
 case "${1:-}" in
-  -d|--detached) follow=0 ;;
+  -d|--detached) detached=1 ;;
+  -f|--follow) follow=1 ;;
   "" ) ;;
   * )
     echo "Usage: $0 [-d|--detached]"
@@ -22,9 +24,23 @@ port=$(docker port $cid 8888/tcp | cut -d: -f2)
 short_id="${cid:0:12}"
 name="$(docker inspect --format='{{.Name}}' "$cid")"
 name="${name#/}"
+token=""
+for _ in $(seq 1 200); do
+    token=$(docker logs "$cid" 2>&1 | grep -m1 token= | cut -d= -f2 || true)
+    if [[ -n "$token" ]]; then
+        break
+    fi
+    sleep 0.2
+done
+
+if [[ -z "$token" ]]; then
+    echo "Unable to extract access token from docker logs. Existing."
+	docker stop $cid
+    exit 1
+fi
 
 echo "Jupyter Lab container '$name' ($short_id) running at :"
-echo "   http://localhost:$port/lab"
+echo "   http://localhost:$port/lab?token=$token"
 echo ""
 
 cleanup() {
@@ -44,6 +60,10 @@ if [[ "$follow" -eq 1 ]]; then
   echo "Following logs (Ctrl-C stops container)…"
   echo
   docker logs -f "$cid"
+elif [[ "$detached" -eq 0 ]]; then
+  echo "Ctrl-C stops container ..."
+  echo
+  docker wait "$cid" > /dev/null	
 else
   echo "Container running in background. Stop with:"
   echo "  docker stop $short_id    or"
