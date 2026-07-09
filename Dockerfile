@@ -9,12 +9,24 @@ WORKDIR /work
 
 RUN uv pip install --system \
     "jupyterlab>=4.1,<5.0" \
+    "jupyterlab-lsp[all]" \
     "ipywidgets>=8.1,<9.0" \
+    "jupyterlab_execute_time" \
     "tqdm>=4.66,<5.0" \
-    "paho-mqtt>=2.1,<3.0" \
     "scipy>=1.13,<2.0" \
     "openpyxl>=3.1,<4.0" \
-    "seaborn>=0.13,<1.0"
+    "seaborn" \
+    "plotly" \
+    "paho-mqtt>=2.1,<3.0" \
+    "duckdb" \
+    "ipython-sql" \
+    "sqlalchemy" \
+    "pyarrow" \
+    "polars" \
+    "rise" \
+    "rich" \
+    "loguru" \
+    "icecream"
 
 # Install c8y_api — cache-bust on new release
 ADD "https://pypi.org/rss/project/c8y-api/releases.xml" /tmp/c8y_api_versions
