@@ -19,7 +19,9 @@ env | grep '^C8Y_' > "$tmp" || true
 
 # run docker, mount working directory and forward environment variables
 cid=""
-cid=$(docker run -d --rm -v "${PWD}":"/work" -p 8888 --env-file $tmp jupyterlab)
+# using --mount syntax to fix regression bug with docker v4.35
+# https://forums.docker.com/t/error-while-creating-mount-source-path-after-docker-desktop-update-to-v4-35/144676
+cid=$(docker run -d --rm --mount "type=bind,source=${PWD},target=/work" -p 8888 --env-file $tmp jupyterlab)
 port=$(docker port $cid 8888/tcp | cut -d: -f2)
 short_id="${cid:0:12}"
 name="$(docker inspect --format='{{.Name}}' "$cid")"
@@ -63,11 +65,10 @@ if [[ "$follow" -eq 1 ]]; then
 elif [[ "$detached" -eq 0 ]]; then
   echo "Ctrl-C stops container ..."
   echo
-  docker wait "$cid" > /dev/null	
+  docker wait "$cid" > /dev/null
 else
   echo "Container running in background. Stop with:"
   echo "  docker stop $short_id    or"
-  echo "  docker stop $name"  
+  echo "  docker stop $name"
   echo
 fi
-
