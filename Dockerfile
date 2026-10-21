@@ -1,5 +1,8 @@
 FROM python:3.13-slim
 
+ARG UID=1000
+ARG GID=1000
+
 ENV PYTHONUNBUFFERED=1
 ENV LANG=C.UTF-8
 
@@ -17,7 +20,14 @@ RUN uv pip install --python /opt/venv/bin/python --upgrade --refresh-package c8y
 ADD "https://pypi.org/rss/project/pyc8y/releases.xml" /tmp/pyc8y_versions
 RUN uv pip install --python /opt/venv/bin/python --upgrade --refresh-package pyc8y --prerelease allow "pyc8y[filters]"
 
-WORKDIR /work
+RUN groupadd --gid $GID jupyter \
+ && useradd --uid $UID --gid $GID --create-home jupyter \
+ && mkdir -p /home/jupyter/work \
+ && chown jupyter:jupyter /home/jupyter/work
+
+ENV HOME=/home/jupyter
+USER jupyter
+WORKDIR /home/jupyter/work
 
 EXPOSE 8888
-CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--notebook-dir=/work"]
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--notebook-dir=/home/jupyter/work"]

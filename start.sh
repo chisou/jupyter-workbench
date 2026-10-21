@@ -21,7 +21,14 @@ env | grep '^C8Y_' > "$tmp" || true
 cid=""
 # using --mount syntax to fix regression bug with docker v4.35
 # https://forums.docker.com/t/error-while-creating-mount-source-path-after-docker-desktop-update-to-v4-35/144676
-cid=$(docker run -d --rm --mount "type=bind,source=${PWD},target=/work" -p 8888 --env-file $tmp jupyterlab)
+cid=$(
+  docker run -d --rm \
+  --mount "type=bind,source=${PWD},target=/home/jupyter/work" \
+  --mount "type=bind,source=${HOME}/.ssh,target=/home/jupyter/.ssh,readonly" \
+  -p 8888 \
+  --env-file $tmp \
+  jupyterlab
+)
 port=$(docker port $cid 8888/tcp | cut -d: -f2)
 short_id="${cid:0:12}"
 name="$(docker inspect --format='{{.Name}}' "$cid")"
